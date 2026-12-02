@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MacroWatch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>MacroWatch | داشبورد بازار</title>
+<link rel="preconnect" href="https://s3.tradingview.com">
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111d2e;--panel2:#16253a;--line:#26364d;--muted:#9aabc1;--txt:#edf4ff;--accent:#67d5bd;--warn:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1728,#07101c 65%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+header{padding:22px 18px 14px;max-width:1100px;margin:auto}h1{font-size:24px;margin:0 0 7px}header p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+main{max-width:1100px;margin:auto;padding:0 14px 34px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 13px;font-size:13px}
+button.primary{background:#17483f;border-color:#287d6c}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:rgba(17,29,46,.94);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.card h2{font-size:14px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.big{font-size:22px;font-weight:700;direction:ltr;text-align:right;display:block;margin:6px 0}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:11px;background:#24364b;color:#c9d9ec}
+.wide{grid-column:1/-1}.tvbox{height:340px;overflow:hidden;border-radius:12px}.tvbox.tall{height:440px}
+.section-title{font-size:17px;margin:24px 3px 11px}
+.notice{border:1px solid #66502f;background:#2a2116;color:#f8d6a6;padding:12px 14px;border-radius:13px;font-size:12px;line-height:1.9;margin:14px 0}
+footer{color:var(--muted);font-size:11px;line-height:1.9;padding:20px 4px}
+a{color:var(--accent)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid .wide{grid-column:span 2}.grid .full{grid-column:1/-1}}
+@media(max-width:380px){h1{font-size:21px}.big{font-size:19px}.card{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>MacroWatch — داشبورد بازار آمریکا</h1>
+<p>نمای کلی شاخص‌های کلان، نرخ بهره و دارایی‌های مهم بازار · رابط فارسی و راست‌چین</p>
+<div class="toolbar">
+<button class="primary" id="installBtn" hidden>افزودن به صفحه اصلی</button>
+<button id="refreshBtn">بارگذاری دوباره</button>
+<span class="pill" id="clock">در حال آماده‌سازی…</span>
+</div>
+</header>
+<main>
+<div class="notice"><b>نکته درباره داده‌ها:</b> نمودارها و قیمت‌ها از ویجت‌های تعبیه‌شده TradingView بارگذاری می‌شوند. دسترس‌پذیری نمادها، تأخیر داده و شرایط استفاده به ارائه‌دهنده و بازار مربوط است؛ این صفحه تضمین‌کننده قیمت لحظه‌ای یا داده دارای مجوز معاملاتی نیست.</div>
+<h2 class="section-title">نمای کلی بازار</h2>
+<div class="grid">
+<section class="card wide"><h2>نوار قیمت شاخص‌ها و دارایی‌ها</h2><div class="tvbox" id="ticker"></div></section>
+<section class="card"><h2>شاخص دلار آمریکا · DXY</h2><div class="tvbox" id="dxy"></div></section>
+<section class="card"><h2>S&P 500</h2><div class="tvbox" id="spx"></div></section>
+<section class="card"><h2>VIX · نوسان بازار</h2><div class="tvbox" id="vix"></div></section>
+<section class="card"><h2>طلا</h2><div class="tvbox" id="gold"></div></section>
+<section class="card"><h2>نفت WTI</h2><div class="tvbox" id="wti"></div></section>
+<section class="card"><h2>نفت Brent</h2><div class="tvbox" id="brent"></div></section>
+</div>
+<h2 class="section-title">نرخ بهره و منحنی بازده</h2>
+<div class="grid">
+<section class="card"><h2>بازده اوراق ۱۰ ساله آمریکا</h2><div class="tvbox" id="us10y"></div></section>
+<section class="card"><h2>بازده اوراق ۲ ساله آمریکا</h2><div class="tvbox" id="us2y"></div></section>
+<section class="card wide"><h2>فاصله نرخ ۱۰ ساله منهای ۲ ساله · 10Y − 2Y</h2><div class="tvbox tall" id="spread"></div><p class="muted">مقادیر بالای صفر یعنی شیب مثبت منحنی؛ مقادیر زیر صفر یعنی وارونگی منحنی. نماد/منبع این سری ممکن است در TradingView تغییر کند یا در برخی مناطق در دسترس نباشد.</p></section>
+</div>
+<h2 class="section-title">شاخص کالاها</h2>
+<div class="grid">
+<section class="card wide"><h2>S&P GSCI — شاخص کالاها</h2><div class="tvbox tall" id="gsci"></div></section>
+<section class="card"><h2>نمودار مقایسه‌ای</h2><div class="tvbox tall" id="compare"></div></section>
+</div>
+<footer>
+این داشبورد صرفاً برای اطلاع‌رسانی و بررسی بازار است و توصیه سرمایه‌گذاری نیست. قیمت‌ها ممکن است با تأخیر نمایش داده شوند. برای استفاده حرفه‌ای، نمادها و مجوز داده هر بازار را بررسی کنید.
+</footer>
+</main>
+<script>
+const widgets = {
+ ticker: {container_id:"ticker",width:"100%",height:"100%",symbols:[
+  {proName:"SP:SPX",title:"S&P 500"},{proName:"TVC:DXY",title:"DXY"},
+  {proName:"TVC:US10Y",title:"US 10Y"},{proName:"TVC:US02Y",title:"US 2Y"},
+  {proName:"CBOE:VIX",title:"VIX"},{proName:"TVC:GOLD",title:"Gold"},
+  {proName:"TVC:USOIL",title:"WTI"},{proName:"TVC:UKOIL",title:"Brent"}
+ ]},
+ dxy:"TVC:DXY",spx:"SP:SPX",vix:"CBOE:VIX",gold:"TVC:GOLD",wti:"TVC:USOIL",brent:"TVC:UKOIL",
+ us10y:"TVC:US10Y",us2y:"TVC:US02Y",spread:"FRED:T10Y2Y",gsci:"SP:SPGSCI",compare:"AMEX:SPY"
+};
+function addWidget(id,symbol,kind="mini"){
+ const el=document.getElementById(id); if(!el)return;
+ const script=document.createElement("script");script.type="text/javascript";script.src="https://s3.tradingview.com/external-embedding/embed-widget-"+(kind==="ticker"?"ticker-tape":kind==="advanced"?"advanced-chart":"mini-symbol-overview")+".js";script.async=true;
+ let config;
+ if(kind==="ticker") config=symbol;
+ else if(kind==="advanced") config={autosize:true,symbol,interval:"D",timezone:"America/Toronto",theme:"dark",style:"1",locale:"en",hide_top_toolbar:false,hide_legend:false,allow_symbol_change:true,save_image:false,calendar:false,support_host:"https://www.tradingview.com"};
+ else config={symbol, width:"100%",height:"100%",locale:"en",dateRange:"1M",colorTheme:"dark",isTransparent:true,autosize:true,largeChartUrl:""};
+ script.innerHTML=JSON.stringify(config);el.appendChild(script);
+}
+addWidget("ticker",widgets.ticker,"ticker");
+for(const id of ["dxy","spx","vix","gold","wti","brent","us10y","us2y"])addWidget(id,widgets[id]);
+addWidget("spread",widgets.spread,"advanced");addWidget("gsci",widgets.gsci,"advanced");addWidget("compare",widgets.compare,"advanced");
+document.getElementById("clock").textContent="آخرین بارگذاری: "+new Date().toLocaleString("fa-CA");
+document.getElementById("refreshBtn").onclick=()=>location.reload();
+let deferredPrompt;const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false});
+installBtn.addEventListener("click",async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.hidden=true}else alert("در Safari آیفون: دکمه Share را بزنید و گزینه Add to Home Screen را انتخاب کنید.")});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
